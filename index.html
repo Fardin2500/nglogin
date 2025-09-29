@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - AnonMsg</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .admin-badge {
+            display: inline-block;
+            background: #ffc107;
+            color: #333;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .search-filter {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-logout {
+            padding: 12px 24px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .message-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1e3c72;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .message-box.threat {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .message-text {
+            color: #333;
+            line-height: 1.6;
+            font-size: 16px;
+            word-wrap: break-word;
+            margin-bottom: 12px;
+        }
+        
+        .admin-info {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #856404;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .sender-name {
+            font-weight: bold;
+            color: #dc3545;
+        }
+        
+        .no-messages {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .no-messages .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            animation: slideInRight 0.3s;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .message-actions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .logo h1 {
+                font-size: 2em;
+            }
+
+            .search-filter {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+        
+        <!-- Login Page -->
+        <div id="pageLogin" class="page active">
+            <div class="card">
+                <div class="logo">
+                    <h1>🔐 Admin Panel</h1>
+                    <p>Authorized Access Only</p>
+                    <span class="admin-badge">ADMIN ONLY</span>
+                </div>
+                
+                <form onsubmit="adminLogin(event)">
+                    <div class="form-group">
+                        <label>Username:</label>
+                        <input type="text" id="adminUser" required placeholder="Enter username" autocomplete="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="adminPass" required placeholder="Enter password" autocomplete="current-password">
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        🔓 Login to Admin Panel
+                    </button>
+                </form>
+
+                <div style="background: #e7f3ff; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 13px; text-align: center; color: #004085;">
+                    <strong>Demo Credentials:</strong><br>
+                    Username: admin | Password: admin123
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Dashboard -->
+        <div id="pageDashboard" class="page">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h2 style="color: #333; margin-bottom: 5px;">👨‍💼 Admin Dashboard</h2>
+                        <p style="color: #666; font-size: 14px;">Manage all anonymous messages</p>
+                    </div>
+                    <button onclick="logout()" class="btn-logout">🚪 Logout</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalMessages">0</div>
+                        <div class="stat-label">Total Messages</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalUsers">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todayMessages">0</div>
+                        <div class="stat-label">Today's Messages</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="threatCount">0</div>
+                        <div class="stat-label">Threats Detected</div>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterMessages('all')">All Messages</button>
+                    <button class="filter-btn" onclick="filterMessages('today')">Today</button>
+                    <button class="filter-btn" onclick="filterMessages('threats')">Threats Only</button>
+                </div>
+                
+                <div class="search-filter">
+                    <input type="text" id="adminSearch" placeholder="🔍 Search by sender, receiver or message content..." oninput="searchMessages()">
+                    <button class="btn-logout" onclick="refreshMessages()" style="background: #28a745; white-space: nowrap;">🔄 Refresh</button>
+                </div>
+                
+                <div id="adminMessageList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCKLNHaspQ_QUxLPsW94lceTSB0dfqA6Gg",
+            authDomain: "ngl-b22fa.firebaseapp.com",
+            databaseURL: "https://ngl-b22fa-default-rtdb.firebaseio.com",
+            projectId: "ngl-b22fa",
+            storageBucket: "ngl-b22fa.firebasestorage.app",
+            messagingSenderId: "761080988015",
+            appId: "1:761080988015:web:a76a3a08e19c8bb1afa89a"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Global variables
+        let allMessages = [];
+        let currentFilter = 'all';
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = 'admin123';
+
+        // Make functions global
+        window.adminLogin = adminLogin;
+        window.logout = logout;
+        window.searchMessages = searchMessages;
+        window.filterMessages = filterMessages;
+        window.refreshMessages = refreshMessages;
+
+        // Show pages
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Admin login
+        function adminLogin(e) {
+            e.preventDefault();
+
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                showPage('pageDashboard');
+                loadAdminPanel();
+                showToast('✅ Login successful!');
+            } else {
+                showToast('❌ Invalid credentials!');
+            }
+        }
+
+        // Logout
+        function logout() {
+            showPage('pageLogin');
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            showToast('👋 Logged out successfully!');
+        }
+
+        // Load admin panel
+        function loadAdminPanel() {
+            const messagesRef = ref(database, 'messages');
+
+            onValue(messagesRef, (snapshot) => {
+                const data = snapshot.val();
+                allMessages = [];
+
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        allMessages.push({ id: key, ...data[key] });
+                    });
+                }
+
+                updateStats(allMessages);
+                filterMessages(currentFilter);
+            });
+        }
+
+        // Refresh messages
+        function refreshMessages() {
+            loadAdminPanel();
+            showToast('🔄 Messages refreshed!');
+        }
+
+        // Update statistics
+        function updateStats(messages) {
+            const uniqueUsers = new Set(messages.map(m => m.to));
+            const today = new Date().toDateString();
+            const todayMsgs = messages.filter(m => new Date(m.timestamp).toDateString() === today);
+            const threats = messages.filter(m => checkThreat(m.text));
+
+            document.getElementById('totalMessages').textContent = messages.length;
+            document.getElementById('totalUsers').textContent = uniqueUsers.size;
+            document.getElementById('todayMessages').textContent = todayMsgs.length;
+            document.getElementById('threatCount').textContent = threats.length;
+        }
+
+        // Filter messages
+        function filterMessages(filter) {
+            currentFilter = filter;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target?.classList.add('active');
+
+            let filtered = allMessages;
+            const today = new Date().toDateString();
+
+            if (filter === 'today') {
+                filtered = allMessages.filter(m => new Date(m.timestamp).toDateString() === today);
+            } else if (filter === 'threats') {
+                filtered = allMessages.filter(m => checkThreat(m.text));
+            }
+
+            displayMessages(filtered);
+        }
+
+        // Search messages
+        function searchMessages() {
+            const query = document.getElementById('adminSearch').value.toLowerCase();
+            const filtered = allMessages.filter(m =>
+                m.from.toLowerCase().includes(query) ||
+                m.to.toLowerCase().includes(query) ||
+                m.text.toLowerCase().includes(query)
+            );
+            displayMessages(filtered);
+        }
+
+        // Display messages
+        function displayMessages(msgs) {
+            const list = document.getElementById('adminMessageList');
+
+            if (msgs.length === 0) {
+                list.innerHTML = `
+                    <div class="no-messages">
+                        <div class="icon">📭</div>
+                        <p>No messages found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            msgs.sort((a, b) => b.timestamp - a.timestamp);
+
+            list.innerHTML = msgs.map(msg => {
+                const isThreat = checkThreat(msg.text);
+                return `
+                    <div class="message-box ${isThreat ? 'threat' : ''}">
+                        <div class="message-header">
+                            <span><strong>To:</strong> @${escapeHtml(msg.to)}</span>
+                            <span>📅 ${new Date(msg.timestamp).toLocaleString('bn-BD')}</span>
+                        </div>
+                        <div class="message-text">${escapeHtml(msg.text)}</div>
+                        <div class="admin-info">
+                            <strong>🔒 Confidential Sender Information:</strong><br>
+                            <span class="sender-name">Email: ${escapeHtml(msg.from)}</span><br>
+                            <span style="font-size: 12px; color: #666;">
+                                ID: ${msg.id} | 
+                                Timestamp: ${new Date(msg.timestamp).toLocaleString('en-US')}
+                            </span>
+                            ${isThreat ? '<br><br><span style="color: #dc3545; font-weight: bold;">⚠️ THREAT DETECTED - Take appropriate action!</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Check for threatening content
+        function checkThreat(text) {
+            const threats = [
+                'মেরে', 'মার', 'kill', 'murder', 'threat', 'হুমকি', 'ক্ষতি', 
+                'বোমা', 'bomb', 'attack', 'আক্রমণ', 'death', 'মৃত্যু'
+            ];
+            return threats.some(word => text.toLowerCase().includes(word));
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
